@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard – TurfBook</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🛡️</span>
+                <div>
+                    <div class="sidebar-logo-text">TurfBook</div>
+                    <div class="sidebar-logo-sub">Admin Panel</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav"><a href="dashboard.html" class="sidebar-item active"><span
+                        class="si-icon">📊</span> Dashboard</a><a href="turfs.html" class="sidebar-item"><span
+                        class="si-icon">🏟️</span> Manage Turfs</a><a href="bookings.html" class="sidebar-item"><span
+                        class="si-icon">📋</span> Manage Bookings</a><a href="slots.html" class="sidebar-item"><span
+                        class="si-icon">⏰</span> Slot Management</a>
+                <div style="height:1px;background:var(--divider);margin:12px 4px;"></div><a href="../home.html"
+                    class="sidebar-item"><span class="si-icon">🏠</span> User View</a>
+            </nav>
+            <div class="sidebar-footer"><button class="btn btn-ghost btn-full btn-sm"
+                    onclick="if(confirm('Sign out?'))doLogout()">🚪 Sign Out</button></div>
+        </aside>
+        <main class="main-content">
+            <div class="admin-header anim-fade-down">
+                <div class="admin-header-row">
+                    <div>
+                        <div class="admin-title">Dashboard Overview</div>
+                        <div id="admin-name" class="admin-subtitle">Loading...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-inner">
+                <div class="grid-4 anim-fade-up" id="stats-grid">
+                    <div class="stat-card skeleton" style="height:120px;"></div>
+                    <div class="stat-card skeleton" style="height:120px;"></div>
+                    <div class="stat-card skeleton" style="height:120px;"></div>
+                    <div class="stat-card skeleton" style="height:120px;"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;">
+                    <div class="glass-card-static anim-fade-up delay-2">
+                        <div class="h4" style="margin-bottom:16px;">🔍 Insights</div>
+                        <div style="display:flex;gap:16px;">
+                            <div
+                                style="flex:1;background:var(--primary-light);border-radius:var(--radius-md);padding:16px;">
+                                <div style="font-size:12px;color:var(--text-secondary);">Most Popular Sport</div>
+                                <div id="top-sport"
+                                    style="font-size:22px;font-weight:800;color:var(--primary);margin-top:8px;">—</div>
+                            </div>
+                            <div
+                                style="flex:1;background:var(--accent-light);border-radius:var(--radius-md);padding:16px;">
+                                <div style="font-size:12px;color:var(--text-secondary);">Peak Earning Hour</div>
+                                <div id="peak-time"
+                                    style="font-size:22px;font-weight:800;color:var(--accent);margin-top:8px;">—</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card-static anim-fade-up delay-3">
+                        <div class="h4" style="margin-bottom:16px;">⚡ Quick Actions</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"><a href="turfs.html"
+                                class="btn btn-outline" style="text-align:center;">🏟️ Manage Turfs</a><a
+                                href="bookings.html" class="btn btn-outline" style="text-align:center;">📋 Manage
+                                Bookings</a><a href="slots.html" class="btn btn-outline" style="text-align:center;">⏰
+                                Slot Mgmt</a><a href="../home.html" class="btn btn-ghost"
+                                style="text-align:center;color:var(--primary);">🏠 User View</a></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/ai-pricing.js"></script>
+    <script>
+        async function initDashboard() {
+            var result = await adminGuard(); document.getElementById('admin-name').textContent = 'Welcome back, ' + (result.userData ? result.userData.name : 'Admin') + ' 👋';
+            var stats = await getRevenueAnalytics();
+            var items = [{ icon: '💰', value: '₹' + stats.weeklyRevenue.toLocaleString(), title: 'This Week', color: 'var(--success)' }, { icon: '📊', value: '₹' + stats.monthlyRevenue.toLocaleString(), title: 'This Month', color: 'var(--secondary)' }, { icon: '🎯', value: stats.totalBookings, title: 'Total Bookings', color: 'var(--accent)' }, { icon: '🏦', value: '₹' + stats.totalRevenue.toLocaleString(), title: 'All-Time Revenue', color: 'var(--primary)' }];
+            document.getElementById('stats-grid').innerHTML = items.map(function (s, i) { return '<div class="stat-card anim-scale-in" style="animation-delay:' + i * 0.1 + 's;opacity:0;"><div class="stat-icon">' + s.icon + '</div><div class="stat-value" style="color:' + s.color + ';">' + s.value + '</div><div class="stat-title">' + s.title + '</div></div>'; }).join('');
+            document.getElementById('top-sport').textContent = stats.mostPopularSport || '—';
+            document.getElementById('peak-time').textContent = stats.peakEarningTime || '—';
+        }
+        initDashboard();
+    </script>
+</body>
+
+</html>
